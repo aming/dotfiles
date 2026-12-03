@@ -1,47 +1,72 @@
 # See https://git-scm.com/docs/git-config
+
 [user]
-  name = AMing
+  name = AMing Lau
   email = cyberming@gmail.com
+[core]
+  whitespace = trailing-space,space-before-tab   # Detect common whitespace problems
 [alias]
   co = checkout
   ci = commit
   st = status
-  br = branch
-  hist = log --graph --format='format:%C(yellow)%h%C(reset) %C(blue)\"%an\" <%ae>%C(reset) %C(magenta)%cr%C(reset)%C(auto)%d%C(reset)%n%s' --date-order
-
-  uphist = log --oneline @{upstream}..HEAD
-  uplp = log -p @{upstream}..HEAD
-  share-feature = "! git add-share-remote && git push share \"HEAD:refs/share/$USER/${1:-$(git symbolic-ref --short -q HEAD)}\" #"
-  pull-feature = ! git add-share-remote \"$1\" && git pull \"$1\" \"refs/share/$1/$2\" && true
-  backup = ! git add-backup-remote && git push backup
-  ff = ! git diff --name-only | fzf -m --ansi --preview \"git diff --color=always  -- {-1}\"
+  branches = branch -avv
+  last = log -1 --stat
+  diffs = diff --staged
+  ff = ! git diff --name-only | fzf --ansi --preview 'git diff --color=always -- {}'
+  ffs = ! git diff --cached --name-only | fzf --ansi --preview 'git diff --cached --color=always -- {}'
+  hist = log --graph --all --date-order --format='%C(yellow)%h%C(reset) %C(auto)%d%C(reset) %s %C(blue)(%an)%C(reset)'
+  unstage = restore --staged
+  aliases = config --get-regexp ^alias\\.
 [init]
   defaultBranch = master
+[pull]
+  rebase = true            # Rebase (instead of merge) on pull
 [push]
   default = simple
   autoSetupRemote = true   # Automatically set upstream branch on push
-[pull]
-  rebase = true   		 # Rebase (instead of merge) on pull
 [rebase]
   autosquash = true
+  updateRefs = true
+  autoStash = false
+[fetch]
+  prune = true
 [diff]
+  tool = nvimdiff
   algorithm = histogram    # Clearer diffs on moved/edited lines
-  colorMoved = plain       # Highlight moved blocks in diffs
+  colorMoved = zebra       # Distinguish adjacent moved code blocks
+  colorMovedWS = allow-indentation-change    # Recognize moved code despite indentation changes
   mnemonicPrefix = true    # More intuitive refs in diff output
+[difftool]
+  prompt = false           # Disables confirmation prompt before launching an external diff tool
+[merge]
+  tool = nvimdiff
+  conflictStyle = zdiff3
+[mergetool]
+  prompt = false
+  keepBackup = false
 [commit]
   verbose = true           # Include diff comment in commit message template
+[maintenance]
+  auto = true
 [column]
-  ui = auto 			     # Output in columns when possible
+  ui = auto                # Output in columns when possible
 [branch]
   sort = -committerdate    # Sort branches by most recent commit first
 [tag]
   sort = -version:refname  # Sort version numbers as you would expect
 [rerere]
   enabled = true           # Record and reuse conflict resolutions
-  autoupdate = true        # Apply stored conflict resolutions automatically
+  autoupdate = false       # Don't apply stored conflict resolutions automatically
+[help]
+  autocorrect = prompt     # Suggest corrections for mistyped commands
+[status]
+  submoduleSummary = true
+  showStash = true
+[credential]
+  helper = /usr/lib/git-core/git-credential-libsecret
 [credential "https://github.com"]
+  helper =                 # resets previously configured helpers
   helper = !/usr/bin/gh auth git-credential
 [credential "https://gist.github.com"]
+  helper =                 # resets previously configured helpers
   helper = !/usr/bin/gh auth git-credential
-[credential]
-  helper = store
